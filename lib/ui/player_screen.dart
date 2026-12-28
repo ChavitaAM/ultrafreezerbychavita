@@ -463,67 +463,85 @@ class QualityInfoWidget extends StatefulWidget {
 
 class _QualityInfoWidgetState extends State<QualityInfoWidget> {
   AudioPlayerHandler audioHandler = GetIt.I<AudioPlayerHandler>();
-  String value = '';
+  String value = 'Audio Inspector';
+  String? actual;
+  String? requested;
+  Timer? retry;
   StreamSubscription? streamSubscription;
+  int generation = 0;
 
-  //Load data from native
-  void _load() async {
-    if (audioHandler.mediaItem.value == null) return;
-    Map? data = await DownloadManager.platform.invokeMethod(
-        'getStreamInfo', {'id': audioHandler.mediaItem.value!.id});
-    //N/A
-    if (data == null) {
-      if (mounted) setState(() => value = '');
-      //If not shown, try again later
-      if (audioHandler.mediaItem.value?.extras?['show'] == null) {
-        Future.delayed(const Duration(milliseconds: 200), _load);
-      }
-
-      return;
-    }
-    //Update
-    StreamQualityInfo info = StreamQualityInfo.fromJson(data);
-    if (mounted) {
+  Future<void> _load() async {
+    retry?.cancel();
+    final ticket = ++generation;
+    final item = audioHandler.mediaItem.value;
+    if (!mounted || item == null) return;
+    try {
+      final q = await audioHandler.getStreamQuality();
+      final data = await DownloadManager.platform.invokeMethod(
+          'getStreamInfo', {'id': item.id});
+      if (!mounted || ticket != generation) return;
+      final info = data == null ? null : StreamQualityInfo.fromJson(data as Map);
+      final duration = item.duration ?? Duration.zero;
+      final received = info == null ? null : duration.inSeconds > 0
+          ? '${info.format} ${info.bitrate(duration)} kbps (est.)'
+          : '${info.format}';
       setState(() {
-        value =
-            '${info.format} ${info.bitrate(audioHandler.mediaItem.value!.duration ?? const Duration(seconds: 0))}kbps';
+        requested = item.extras?['showUrl'] != null ? 'Not applicable' :
+            ({1: 'MP3 128', 3: 'MP3 320', 9: 'FLAC'}[q] ?? 'Default');
+        actual = received;
+        value = received ?? 'Audio Inspector';
       });
+      if (info == null) retry = Timer(const Duration(seconds: 2), _load);
+    } catch (_) {
+      if (!mounted || ticket != generation) return;
+      setState(() { actual = null; value = 'Audio Inspector'; });
+      retry = Timer(const Duration(seconds: 3), _load);
     }
   }
 
   @override
   void initState() {
-    _load();
-    streamSubscription ??= audioHandler.mediaItem.listen((event) async {
+    super.initState();
+    streamSubscription = audioHandler.mediaItem.listen((event) {
+      if (!mounted) return;
+      setState(() { actual = null; requested = null; value = 'Audio Inspector'; });
       _load();
     });
-    super.initState();
+    _load();
   }
 
   @override
   void dispose() {
+    generation++;
+    retry?.cancel();
     streamSubscription?.cancel();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    if (value != '') {
-      return TextButton(
-        child: Text(value),
-        onPressed: () {
-          Navigator.of(context).push(
-              MaterialPageRoute(builder: (context) => const QualitySettings()));
-        },
-      );
-    }
-    return Container();
-    /*return Center(
-      child: Transform.scale(
-        scale: 0.75, // Adjust the scale to 75% of the original size
-        child: const CircularProgressIndicator(),
+    return TextButton(
+      child: Text(value),
+      onPressed: () => showDialog<void>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('Audio Inspector'),
+          content: Text('Configured quality: ${requested ?? "Unknown"}\n'
+              'Reported stream: ${actual ?? "Not available"}\n'
+              'Sample rate / bit depth: Not reported\n\n'
+              'Bitrate is estimated. Configured quality is not proof of delivered quality.'),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext),
+                child: const Text('Close')),
+            TextButton(onPressed: () {
+              Navigator.pop(dialogContext);
+              Navigator.of(context).push(MaterialPageRoute(
+                  builder: (context) => const QualitySettings()));
+            }, child: const Text('Quality settings')),
+          ],
+        ),
       ),
-    );*/
+    );
   }
 }
 
