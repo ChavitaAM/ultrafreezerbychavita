@@ -2,7 +2,7 @@ name: HiFi Android baseline
 on:
   workflow_dispatch:
   push:
-    branches: [master]
+    branches: [master, hifi-0.2.0]
 permissions:
   contents: read
 jobs:
@@ -56,7 +56,7 @@ jobs:
           set -o pipefail
           sed -i 's/minSdk 21/minSdk 24/' android/app/build.gradle
           for attempt in 1 2 3 4; do
-            if flutter build apk --debug --build-name=0.1.0 --build-number=1 2>&1 | tee build-attempt.log; then
+            if flutter build apk --debug --build-name=0.2.0 --build-number=2 2>&1 | tee build-attempt.log; then
               exit 0
             fi
             if ! grep -Eqi '429|Too Many Requests|503|502|timed out|connection reset' build-attempt.log; then
@@ -79,7 +79,7 @@ jobs:
           sha256sum build/app/outputs/flutter-apk/app-debug.apk > build/app/outputs/flutter-apk/app-debug.apk.sha256
       - uses: actions/upload-artifact@v4
         with:
-          name: ReFreezer-HiFi-baseline-debug
+          name: ReFreezer-HiFi-0.2.0-debug
           path: |
             build/app/outputs/flutter-apk/app-debug.apk
             build/app/outputs/flutter-apk/app-debug.apk.sha256
