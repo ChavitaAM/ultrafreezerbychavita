@@ -27,9 +27,24 @@ class HomeScreen extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               SafeArea(child: Container()),
-              const Flexible(
-                child: HomePageScreen(),
-              )
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('YOUR MUSIC', style: TextStyle(
+                        color: Theme.of(context).primaryColor,
+                        fontSize: 12, letterSpacing: 3, fontWeight: FontWeight.w700)),
+                      const SizedBox(height: 6),
+                      Text('Discover', style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                        fontWeight: FontWeight.w800)),
+                    ],
+                  ),
+                ),
+              ),
+              const Flexible(child: HomePageScreen())
             ],
           ),
         ));
@@ -45,7 +60,7 @@ class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     return FreezerAppBar(
-      'Home'.i18n,
+      'ReFreezer HiFi',
       actions: <Widget>[
         IconButton(
           icon: Icon(
@@ -87,10 +102,11 @@ class FreezerTitle extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               Image.asset('assets/icon.png', width: 64, height: 64),
-              const Text(
-                'ReFreezer',
-                style: TextStyle(fontSize: 56, fontWeight: FontWeight.w900),
-              )
+              Flexible(child: Text(
+                'ReFreezer HiFi',
+                style: TextStyle(fontSize: 28, fontWeight: FontWeight.w900,
+                  color: Theme.of(context).primaryColor),
+              ))
             ],
           )
         ],
