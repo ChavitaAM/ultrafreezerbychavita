@@ -307,14 +307,17 @@ class LoginBrowser extends StatelessWidget {
         Expanded(
           child: InAppWebView(
             initialUrlRequest:
-                URLRequest(url: WebUri('https://deezer.com/login')),
+                URLRequest(url: WebUri('https://www.deezer.com/login')),
             onLoadStart:
                 (InAppWebViewController controller, WebUri? loadedUri) async {
-              //Offers URL
-              if (!loadedUri!.path.contains('/login') &&
-                  !loadedUri.path.contains('/register')) {
-                controller.evaluateJavascript(
-                    source: 'window.location.href = "/open_app"');
+              // Do not rewrite third-party authentication URLs.
+              if (loadedUri == null) return;
+              if ((loadedUri.host == 'deezer.com' ||
+                   loadedUri.host == 'www.deezer.com') &&
+                  loadedUri.path.startsWith('/offers')) {
+                await controller.loadUrl(urlRequest: URLRequest(
+                    url: WebUri('https://www.deezer.com/open_app')));
+                return;
               }
 
               //Parse arl from url
