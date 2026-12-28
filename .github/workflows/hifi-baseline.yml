@@ -1,0 +1,47 @@
+name: HiFi Android baseline
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.32.2'
+          channel: stable
+      - name: Install Android SDK
+        run: sdkmanager "platforms;android-35" "ndk;27.0.12077973"
+      - name: Prepare nonfunctional API placeholders for compile-only testing
+        run: |
+          printf '%s\n' 'deezerClientId=placeholder' 'deezerClientSecret=placeholder' 'lastFmApiKey=placeholder' 'lastFmApiSecret=placeholder' > lib/.env
+      - name: Generate Dart sources
+        run: |
+          for dir in custom_navigator equalizer_flutter external_path move_to_background scrobblenaut .; do
+            (
+              cd "$dir"
+              flutter pub get
+              if grep -q 'build_runner:' pubspec.yaml; then
+                dart run build_runner build --delete-conflicting-outputs
+              fi
+            )
+          done
+      - name: Build debug APK
+        run: flutter build apk --debug --build-name=0.1.0 --build-number=1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ReFreezer-HiFi-baseline-debug
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
