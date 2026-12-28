@@ -98,6 +98,7 @@ class _ReFreezerAppState extends State<ReFreezerApp> {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'ReFreezer HiFi',
+      debugShowCheckedModeBanner: false,
       shortcuts: <ShortcutActivator, Intent>{
         ...WidgetsApp.defaultShortcuts,
         LogicalKeySet(LogicalKeyboardKey.select):
