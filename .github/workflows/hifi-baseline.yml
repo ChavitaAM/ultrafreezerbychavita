@@ -8,7 +8,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
@@ -22,6 +22,7 @@ jobs:
         with:
           flutter-version: '3.32.2'
           channel: stable
+          cache: true
       - uses: android-actions/setup-android@v3
         with:
           packages: 'platform-tools'
@@ -48,8 +49,27 @@ jobs:
             )
             echo "::endgroup::"
           done
+      - uses: gradle/actions/setup-gradle@v4
       - name: Build debug APK
-        run: flutter build apk --debug --build-name=0.1.0 --build-number=1
+        run: |
+          for attempt in 1 2 3 4; do
+            if flutter build apk --debug --build-name=0.1.0 --build-number=1 2>&1 | tee build-attempt.log; then
+              exit 0
+            fi
+            if ! grep -Eqi '429|Too Many Requests|503|502|timed out|connection reset' build-attempt.log; then
+              exit 1
+            fi
+            if [ "$attempt" -eq 4 ]; then exit 1; fi
+            echo "::warning::Transient dependency download error; retrying after backoff"
+            sleep "$((attempt * 90))"
+          done
+      - name: Upload build diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: baseline-build-diagnostics
+          path: build-attempt.log
+          if-no-files-found: ignore
       - name: Verify APK and checksum
         run: |
           test -s build/app/outputs/flutter-apk/app-debug.apk
