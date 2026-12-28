@@ -229,7 +229,7 @@ class DownloadTile extends StatelessWidget {
     //Quality
     if (download.quality == 9) out += 'FLAC';
     if (download.quality == 3) out += 'MP3 320kbps';
-    if (download.quality == 1) out += 'MP3 128kbps';
+    if (download.quality == 1) out += 'MP3 128kbps · No HiFi';
 
     //Downloading show progress
     if (download.state == DownloadState.DOWNLOADING) {
