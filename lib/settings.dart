@@ -106,7 +106,7 @@ class Settings {
   late List<String> tags;
 
   //Appearance
-  @JsonKey(defaultValue: Themes.Dark)
+  @JsonKey(defaultValue: Themes.Black)
   late Themes theme;
   @JsonKey(defaultValue: false)
   late bool useSystemTheme;
@@ -123,10 +123,10 @@ class Settings {
 
   //Colors
   @JsonKey(toJson: _colorToJson, fromJson: _colorFromJson)
-  Color primaryColor = Colors.blue;
+  Color primaryColor = const Color(0xFF40D9B0);
 
   static _colorToJson(Color c) => c.value;
-  static _colorFromJson(int? v) => v == null ? Colors.blue : Color(v);
+  static _colorFromJson(int? v) => v == null ? const Color(0xFF40D9B0) : Color(v);
 
   @JsonKey(defaultValue: false)
   bool useArtColor = false;
