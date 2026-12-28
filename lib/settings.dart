@@ -5,6 +5,7 @@ import 'dart:ui';
 
 import 'package:external_path/external_path.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:json_annotation/json_annotation.dart';
@@ -36,6 +37,9 @@ class Settings {
 
   //Account
   String? arl;
+  static const _sessionStorage = FlutterSecureStorage();
+  static const _sessionKey = 'refreezer_session';
+  static Future<void> _sessionWrites = Future<void>.value();
   @JsonKey(includeFromJson: false)
   @JsonKey(includeToJson: false)
   bool offlineMode = false;
@@ -227,19 +231,42 @@ class Settings {
     File f = File(path);
     if (await f.exists()) {
       String data = await f.readAsString();
-      return Settings.fromJson(jsonDecode(data));
+      final json = jsonDecode(data) as Map<String, dynamic>;
+      final loaded = Settings.fromJson(json);
+      final stored = await _sessionStorage.read(key: _sessionKey);
+      loaded.arl = stored ?? loaded.arl;
+      if (json.containsKey('arl')) {
+        if (loaded.arl != null) {
+          await _sessionStorage.write(key: _sessionKey, value: loaded.arl);
+        }
+        json.remove('arl');
+        await f.writeAsString(jsonEncode(json), flush: true);
+      }
+      return loaded;
     }
     Settings s = Settings.fromJson({});
     //Set default path, because async
     s.downloadPath = (await ExternalPath.getExternalStoragePublicDirectory(
         ExternalPath.DIRECTORY_MUSIC));
-    s.save();
+    await s.save();
     return s;
   }
 
   Future save() async {
-    File f = File(await getPath());
-    await f.writeAsString(jsonEncode(toJson()));
+    final token = arl;
+    final json = toJson()..remove('arl');
+    final previous = _sessionWrites;
+    final next = previous.catchError((Object _) {}).then((_) async {
+      if (token == null || token.isEmpty) {
+        await _sessionStorage.delete(key: _sessionKey);
+      } else {
+        await _sessionStorage.write(key: _sessionKey, value: token);
+      }
+      final f = File(await getPath());
+      await f.writeAsString(jsonEncode(json), flush: true);
+    });
+    _sessionWrites = next;
+    await next;
     downloadManager.updateServiceSettings();
   }
 
