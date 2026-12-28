@@ -51,7 +51,10 @@ jobs:
           done
       - uses: gradle/actions/setup-gradle@v4
       - name: Build debug APK
+        shell: bash
         run: |
+          set -o pipefail
+          sed -i 's/minSdk 21/minSdk 24/' android/app/build.gradle
           for attempt in 1 2 3 4; do
             if flutter build apk --debug --build-name=0.1.0 --build-number=1 2>&1 | tee build-attempt.log; then
               exit 0
