@@ -456,16 +456,23 @@ class _MainScreenState extends State<MainScreen>
                             ));
                           },
                           selectedItemColor: Theme.of(context).primaryColor,
+                          type: BottomNavigationBarType.fixed,
+                          elevation: 0,
+                          selectedFontSize: 12,
+                          unselectedFontSize: 11,
+                          showUnselectedLabels: true,
                           items: <BottomNavigationBarItem>[
                             BottomNavigationBarItem(
-                                icon: const Icon(Icons.home),
+                                icon: const Icon(Icons.home_outlined),
+                                activeIcon: const Icon(Icons.home_rounded),
                                 label: 'Home'.i18n),
                             BottomNavigationBarItem(
                               icon: const Icon(Icons.search),
                               label: 'Search'.i18n,
                             ),
                             BottomNavigationBarItem(
-                                icon: const Icon(Icons.library_music),
+                                icon: const Icon(Icons.library_music_outlined),
+                                activeIcon: const Icon(Icons.library_music_rounded),
                                 label: 'Library'.i18n)
                           ],
                         )
