@@ -24,6 +24,7 @@ class LoginWidget extends StatefulWidget {
 class _LoginWidgetState extends State<LoginWidget> {
   String? _arl;
   String? _error;
+  bool _authenticating = false;
 
   //Initialize deezer etc
   Future _init() async {
@@ -114,34 +115,34 @@ class _LoginWidgetState extends State<LoginWidget> {
   }
 
   void _update() async {
-    setState(() => {});
-
-    //Try logging in
+    if (!mounted || _authenticating) return;
+    setState(() { _authenticating = true; _error = null; });
     try {
       deezerAPI.arl = settings.arl;
-      bool resp = await deezerAPI.rawAuthorize(
-          onError: (e) => setState(() => _error = e.toString()));
-      if (resp == false) {
-        //false, not null
-        int arlLength = (settings.arl ?? '').length;
-        if (arlLength != 175 && arlLength != 192) {
-          _error = '${(_error ?? '')}Invalid ARL length!';
+      final authorized = await deezerAPI.rawAuthorize();
+      if (!authorized) {
+        settings.arl = null;
+        deezerAPI.arl = null;
+        await settings.save();
+        if (mounted) {
+          setState(() => _error = 'Session rejected. Please sign in again.');
+          errorDialog();
         }
-        setState(() => settings.arl = null);
+        return;
+      }
+      await settings.save();
+      if (mounted) _start();
+    } catch (_) {
+      settings.arl = null;
+      deezerAPI.arl = null;
+      try { await settings.save(); } catch (_) {}
+      if (mounted) {
+        setState(() => _error = 'Could not verify session. Check your connection and retry.');
         errorDialog();
       }
-      //On error show dialog and reset to null
-    } catch (e) {
-      _error = e.toString();
-      if (kDebugMode) {
-        print('Login error: $e');
-      }
-      setState(() => settings.arl = null);
-      errorDialog();
+    } finally {
+      if (mounted) setState(() => _authenticating = false);
     }
-
-    await settings.save();
-    _start();
   }
 
   // ARL auth: called on "Save" click, Enter and DPAD_Center press
@@ -149,6 +150,7 @@ class _LoginWidgetState extends State<LoginWidget> {
     node?.unfocus();
     controller.clear();
     settings.arl = _arl?.trim();
+    _arl = null;
     Navigator.of(context).pop();
     _update();
   }
@@ -156,7 +158,7 @@ class _LoginWidgetState extends State<LoginWidget> {
   @override
   Widget build(BuildContext context) {
     //If arl is null, show loading
-    if (settings.arl != null) {
+    if (_authenticating || settings.arl != null) {
       return const Scaffold(
         body: Center(
           child: CircularProgressIndicator(),
@@ -231,6 +233,9 @@ class _LoginWidgetState extends State<LoginWidget> {
                           return AlertDialog(
                             title: Text('Enter ARL'.i18n),
                             content: TextField(
+                              obscureText: true,
+                              autocorrect: false,
+                              enableSuggestions: false,
                               onChanged: (String s) => _arl = s,
                               decoration: InputDecoration(
                                   labelText: 'Token (ARL)'.i18n),
@@ -278,7 +283,7 @@ class _LoginWidgetState extends State<LoginWidget> {
                 height: 8.0,
               ),
               Text(
-                "By using this app, you don't agree with the Deezer ToS".i18n,
+                "Custom development by Chavita Morales. Use your own account and respect Deezer service terms.".i18n,
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontSize: 16.0),
               )
