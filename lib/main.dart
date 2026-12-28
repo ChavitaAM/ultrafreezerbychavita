@@ -97,7 +97,7 @@ class _ReFreezerAppState extends State<ReFreezerApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'ReFreezer',
+      title: 'ReFreezer HiFi',
       shortcuts: <ShortcutActivator, Intent>{
         ...WidgetsApp.defaultShortcuts,
         LogicalKeySet(LogicalKeyboardKey.select):
@@ -151,7 +151,7 @@ class _LoginMainWrapperState extends State<LoginMainWrapper> {
     deezerAPI.arl = settings.arl;
     settings.offlineMode = true;
     deezerAPI.authorize().then((b) async {
-      if (b) setState(() => settings.offlineMode = false);
+      if (b && mounted) setState(() => settings.offlineMode = false);
     });
     //Global logOut function
     logOut = _logOut;
