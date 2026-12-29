@@ -25,6 +25,7 @@ import 'service/service_locator.dart';
 import 'settings.dart';
 import 'translations.i18n.dart';
 import 'ui/home_screen.dart';
+import 'ui/reborn/home.dart';
 import 'ui/library.dart';
 import 'ui/login_screen.dart';
 import 'ui/player_bar.dart';
@@ -203,7 +204,7 @@ class _MainScreenState extends State<MainScreen>
     with SingleTickerProviderStateMixin {
   late final AppLifecycleListener _lifeCycleListener;
   final List<Widget> _screens = [
-    const HomeScreen(),
+    const RebornHome(),
     const SearchScreen(),
     const LibraryScreen()
   ];
