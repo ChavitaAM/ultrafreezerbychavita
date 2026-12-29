@@ -18,22 +18,29 @@ class PlayerBar extends StatefulWidget {
 }
 
 class _PlayerBarState extends State<PlayerBar> {
-  final double iconSize = 28;
+  final double iconSize = 26;
+  final FocusNode _focusNode = FocusNode();
+  final Stream<int> _ticker = Stream.periodic(const Duration(milliseconds: 250), (i) => i);
+
+  @override
+  void dispose() {
+    _focusNode.dispose();
+    super.dispose();
+  }
   //bool _gestureRegistered = false;
 
   double get _progress {
     if (GetIt.I<AudioPlayerHandler>().playbackState.value.processingState == AudioProcessingState.idle) return 0.0;
     if (GetIt.I<AudioPlayerHandler>().mediaItem.value == null) return 0.0;
-    if (GetIt.I<AudioPlayerHandler>().mediaItem.value!.duration!.inSeconds == 0) return 0.0; //Division by 0
-    return GetIt.I<AudioPlayerHandler>().playbackState.value.position.inSeconds /
-        GetIt.I<AudioPlayerHandler>().mediaItem.value!.duration!.inSeconds;
+    if ((GetIt.I<AudioPlayerHandler>().mediaItem.value?.duration?.inSeconds ?? 0) <= 0) return 0.0; //Division by 0
+    return (GetIt.I<AudioPlayerHandler>().playbackState.value.position.inSeconds /
+        GetIt.I<AudioPlayerHandler>().mediaItem.value!.duration!.inSeconds).clamp(0.0, 1.0).toDouble();
   }
 
   @override
   Widget build(BuildContext context) {
-    var focusNode = FocusNode();
+    final focusNode = _focusNode;
     return GestureDetector(
-      key: UniqueKey(),
       onHorizontalDragEnd: (DragEndDetails details) async {
         if ((details.primaryVelocity ?? 0) < -100) {
           // Swiped left
@@ -55,7 +62,7 @@ class _PlayerBarState extends State<PlayerBar> {
         }*/
       },
       child: StreamBuilder(
-          stream: Stream.periodic(const Duration(milliseconds: 250)),
+          stream: _ticker,
           builder: (BuildContext context, AsyncSnapshot snapshot) {
             if (GetIt.I<AudioPlayerHandler>().mediaItem.value == null) {
               return const SizedBox(
@@ -63,12 +70,18 @@ class _PlayerBarState extends State<PlayerBar> {
                 height: 0,
               );
             }
-            return Column(
+            return Padding(
+              padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(22),
+                child: Material(
+                  color: Theme.of(context).colorScheme.surface,
+                  child: Column(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
                 Container(
                   // For Android TV: indicate focus by grey
-                  color: focusNode.hasFocus ? Colors.black26 : Theme.of(context).bottomAppBarTheme.color,
+                  color: focusNode.hasFocus ? Colors.black26 : Colors.transparent,
                   child: ListTile(
                       dense: true,
                       focusNode: focusNode,
@@ -79,20 +92,20 @@ class _PlayerBarState extends State<PlayerBar> {
                           systemNavigationBarColor: settings.themeData.scaffoldBackgroundColor,
                         ));
                       },
-                      leading: CachedImage(
+                      leading: ClipRRect(borderRadius: BorderRadius.circular(12), child: CachedImage(
                         width: 50,
                         height: 50,
                         url: GetIt.I<AudioPlayerHandler>().mediaItem.value?.extras?['thumb'] ??
                             GetIt.I<AudioPlayerHandler>().mediaItem.value?.artUri,
-                      ),
+                      )),
                       title: Text(
                         GetIt.I<AudioPlayerHandler>().mediaItem.value?.displayTitle ?? '',
-                        overflow: TextOverflow.clip,
+                        overflow: TextOverflow.ellipsis,
                         maxLines: 1,
                       ),
                       subtitle: Text(
                         GetIt.I<AudioPlayerHandler>().mediaItem.value?.displaySubtitle ?? '',
-                        overflow: TextOverflow.clip,
+                        overflow: TextOverflow.ellipsis,
                         maxLines: 1,
                       ),
                       trailing: IconTheme(
@@ -120,7 +133,7 @@ class _PlayerBarState extends State<PlayerBar> {
                   ),
                 )
               ],
-            );
+            ))));
           }),
     );
   }
