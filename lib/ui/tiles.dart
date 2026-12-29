@@ -424,48 +424,24 @@ class AlbumCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      onLongPress: onHold,
-      child: Column(
-        children: <Widget>[
-          Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: CachedImage(
-                width: 128.0,
-                height: 128.0,
-                url: album.art?.thumb ?? '',
-                rounded: true),
-          ),
-          SizedBox(
-            width: 144.0,
-            child: Text(
-              album.title ?? '',
-              maxLines: 1,
-              textAlign: TextAlign.center,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 14.0),
-            ),
-          ),
-          Container(height: 4.0),
-          SizedBox(
-            width: 144.0,
-            child: Text(
-              album.artistString ?? '',
-              maxLines: 1,
-              textAlign: TextAlign.center,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                  fontSize: 12.0,
-                  color: (Theme.of(context).brightness == Brightness.light)
-                      ? Colors.grey[800]
-                      : Colors.white70),
-            ),
-          ),
-          Container(
-            height: 8.0,
-          )
-        ],
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 6),
+      child: Material(
+        color: Theme.of(context).colorScheme.surface,
+        borderRadius: BorderRadius.circular(20),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(onTap: onTap, onLongPress: onHold,
+          child: SizedBox(width: 150, child: Padding(
+            padding: const EdgeInsets.all(10),
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+              ClipRRect(borderRadius: BorderRadius.circular(14), child: CachedImage(width: 130, height: 130, url: album.art?.thumb ?? '', rounded: false)),
+              const SizedBox(height: 10),
+              Text(album.title ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 4),
+              Text(album.artistString ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurface.withOpacity(.72))),
+            ]),
+          )),
+        ),
       ),
     );
   }
