@@ -192,7 +192,7 @@ class Settings {
       cardTheme: CardThemeData(color: surface, elevation: 0, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20))),
       inputDecorationTheme: InputDecorationTheme(filled: true, fillColor: surface, border: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide.none)),
       dialogTheme: base.dialogTheme.copyWith(backgroundColor: surface, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24))),
-      navigationBarTheme: NavigationBarThemeData(backgroundColor: surface, indicatorColor: accent.withOpacity(.22), elevation: 0, height: 66, iconTheme: WidgetStatePropertyAll(IconThemeData(size: 24))),
+      navigationBarTheme: NavigationBarThemeData(backgroundColor: surface, indicatorColor: accent.withOpacity(.22), elevation: 0, height: 66, labelTextStyle: WidgetStatePropertyAll(TextStyle(color: dark ? Colors.white : Colors.black, fontSize: 11, fontWeight: FontWeight.w600)), iconTheme: WidgetStatePropertyAll(IconThemeData(size: 24, color: dark ? Colors.white : Colors.black))),
     );
   }
 
