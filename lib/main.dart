@@ -434,11 +434,13 @@ class _MainScreenState extends State<MainScreen>
                       mainAxisSize: MainAxisSize.min,
                       children: <Widget>[
                         const PlayerBar(),
-                        BottomNavigationBar(
-                          backgroundColor:
-                              Theme.of(context).bottomAppBarTheme.color,
-                          currentIndex: _selected,
-                          onTap: (int index) async {
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(26),
+                            child: NavigationBar(
+                          selectedIndex: _selected,
+                          onDestinationSelected: (int index) async {
                             //Pop all routes until home screen
                             while (customNavigatorKey.currentState!.canPop()) {
                               await customNavigatorKey.currentState!.maybePop();
@@ -456,27 +458,12 @@ class _MainScreenState extends State<MainScreen>
                               statusBarColor: Colors.transparent,
                             ));
                           },
-                          selectedItemColor: Theme.of(context).primaryColor,
-                          type: BottomNavigationBarType.fixed,
-                          elevation: 0,
-                          selectedFontSize: 12,
-                          unselectedFontSize: 11,
-                          showUnselectedLabels: true,
-                          items: <BottomNavigationBarItem>[
-                            BottomNavigationBarItem(
-                                icon: const Icon(Icons.home_outlined),
-                                activeIcon: const Icon(Icons.home_rounded),
-                                label: 'Home'.i18n),
-                            BottomNavigationBarItem(
-                              icon: const Icon(Icons.search),
-                              label: 'Search'.i18n,
-                            ),
-                            BottomNavigationBarItem(
-                                icon: const Icon(Icons.library_music_outlined),
-                                activeIcon: const Icon(Icons.library_music_rounded),
-                                label: 'Library'.i18n)
+                          destinations: [
+                            NavigationDestination(icon: const Icon(Icons.home_outlined), selectedIcon: const Icon(Icons.home_rounded), label: 'Home'.i18n),
+                            NavigationDestination(icon: const Icon(Icons.search_rounded), label: 'Search'.i18n),
+                            NavigationDestination(icon: const Icon(Icons.library_music_outlined), selectedIcon: const Icon(Icons.library_music_rounded), label: 'Library'.i18n),
                           ],
-                        )
+                        )))
                       ],
                     )),
                 body: CustomNavigator(
