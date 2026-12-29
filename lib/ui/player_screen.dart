@@ -53,7 +53,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
 
   //Calculate background color
   Future _updateColor() async {
-    if (audioHandler.mediaItem.value == null) return;
+    if (!mounted || audioHandler.mediaItem.value == null) return;
 
     if (!settings.colorGradientBackground && !settings.blurPlayerBackground) {
       return;
@@ -74,6 +74,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
             audioHandler.mediaItem.value?.extras?['thumb'] ??
                 audioHandler.mediaItem.value?.artUri));
 
+    if (!mounted || palette.dominantColor == null) return;
     //Update notification
     if (settings.blurPlayerBackground) {
       SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle(
@@ -338,119 +339,66 @@ class PlayerScreenVertical extends StatefulWidget {
 class _PlayerScreenVerticalState extends State<PlayerScreenVertical> {
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.max,
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: <Widget>[
-        Padding(
-            padding: const EdgeInsets.fromLTRB(0, 4, 16, 0),
-            child: PlayerScreenTopRow(
-                textSize: ScreenUtil().setSp(14),
-                iconSize: ScreenUtil().setSp(18),
-                textWidth: ScreenUtil().setWidth(350),
-                short: true)),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
-          child: SizedBox(
-            height: ScreenUtil().setHeight(360),
-            child: const Stack(
-              children: <Widget>[
-                BigAlbumArt(),
-              ],
-            ),
-          ),
-        ),
-        Container(height: 4.0),
-        Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            SizedBox(
-                height: ScreenUtil().setSp(26),
-                child: (GetIt.I<AudioPlayerHandler>()
-                                    .mediaItem
-                                    .value
-                                    ?.displayTitle ??
-                                '')
-                            .length >=
-                        26
-                    ? Marquee(
-                        text: GetIt.I<AudioPlayerHandler>()
-                                .mediaItem
-                                .value
-                                ?.displayTitle ??
-                            '',
-                        style: TextStyle(
-                            fontSize: ScreenUtil().setSp(22),
-                            fontWeight: FontWeight.bold),
-                        blankSpace: 32.0,
-                        startPadding: 10.0,
-                        accelerationDuration: const Duration(seconds: 1),
-                        pauseAfterRound: const Duration(seconds: 2),
-                      )
-                    : Text(
-                        GetIt.I<AudioPlayerHandler>()
-                                .mediaItem
-                                .value
-                                ?.displayTitle ??
-                            '',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                            fontSize: ScreenUtil().setSp(22),
-                            fontWeight: FontWeight.bold),
-                      )),
+    final theme = Theme.of(context);
+    final item = GetIt.I<AudioPlayerHandler>().mediaItem.value;
+    return LayoutBuilder(builder: (context, constraints) {
+      final artSize = (constraints.maxHeight * .43)
+          .clamp(100.0, (constraints.maxWidth - 48).clamp(100.0, 480.0)).toDouble();
+      return SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+        child: Column(
+          children: [
+            PlayerScreenTopRow(textSize: 14, iconSize: 22,
+                textWidth: constraints.maxWidth - 40, short: true),
+            const SizedBox(height: 12),
+            Text('NOW PLAYING', style: TextStyle(color: theme.primaryColor,
+                fontSize: 11, letterSpacing: 3, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 16),
             Container(
-              height: 4,
+              width: artSize, height: artSize,
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(26),
+                boxShadow: [BoxShadow(color: theme.primaryColor.withOpacity(.22),
+                  blurRadius: 28, offset: const Offset(0, 10))]),
+              child: const ClipRRect(borderRadius: BorderRadius.all(Radius.circular(26)),
+                child: BigAlbumArt()),
             ),
-            Text(
-              GetIt.I<AudioPlayerHandler>().mediaItem.value?.displaySubtitle ??
-                  '',
-              maxLines: 1,
-              textAlign: TextAlign.center,
-              overflow: TextOverflow.clip,
-              style: TextStyle(
-                fontSize: ScreenUtil().setSp(16),
-                color: Theme.of(context).primaryColor,
-              ),
+            const SizedBox(height: 22),
+            Text(item?.displayTitle ?? '', maxLines: 2, overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center, style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
+            const SizedBox(height: 6),
+            Text(item?.displaySubtitle ?? '', maxLines: 1, overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.titleMedium?.copyWith(color: theme.primaryColor)),
+            const SizedBox(height: 12),
+            const QualityInfoWidget(),
+            const SizedBox(height: 12),
+            Container(
+              decoration: BoxDecoration(color: theme.colorScheme.surface.withOpacity(.85),
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(color: theme.primaryColor.withOpacity(.15))),
+              child: Column(children: [
+                const SeekBar(12.0),
+                PlaybackControls((constraints.maxWidth / 11).clamp(24.0, 34.0).toDouble()),
+              ]),
             ),
+            const SizedBox(height: 12),
+            Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
+              LyricsIconButton(20, afterOnPressed: updateColor),
+              IconButton(icon: Icon(Icons.file_download, semanticLabel: 'Download'.i18n),
+                onPressed: () async {
+                  final current = GetIt.I<AudioPlayerHandler>().mediaItem.value;
+                  if (current == null) return;
+                  if (await downloadManager.addOfflineTrack(Track.fromMediaItem(current),
+                      private: false, isSingleton: true) != false) {
+                    Fluttertoast.showToast(msg: 'Downloads added!'.i18n);
+                  }
+                }),
+              const RepeatButton(22),
+              const PlayerMenuButton(),
+            ]),
           ],
         ),
-        const SeekBar(12.0),
-        PlaybackControls(ScreenUtil().setSp(36)),
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 0, horizontal: 16.0),
-          child: Row(
-            mainAxisSize: MainAxisSize.max,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: <Widget>[
-              LyricsIconButton(20, afterOnPressed: updateColor),
-              IconButton(
-                icon: Icon(
-                  Icons.file_download,
-                  size: ScreenUtil().setWidth(20),
-                  semanticLabel: 'Download'.i18n,
-                ),
-                onPressed: () async {
-                  Track t = Track.fromMediaItem(
-                      GetIt.I<AudioPlayerHandler>().mediaItem.value!);
-                  if (await downloadManager.addOfflineTrack(t,
-                          private: false, isSingleton: true) !=
-                      false) {
-                    Fluttertoast.showToast(
-                        msg: 'Downloads added!'.i18n,
-                        gravity: ToastGravity.BOTTOM,
-                        toastLength: Toast.LENGTH_SHORT);
-                  }
-                },
-              ),
-              const QualityInfoWidget(),
-              RepeatButton(ScreenUtil().setWidth(20)),
-              const PlayerMenuButton()
-            ],
-          ),
-        )
-      ],
-    );
+      );
+    });
   }
 }
 
