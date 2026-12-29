@@ -53,22 +53,27 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return Scaffold(
       appBar: FreezerAppBar('Settings'.i18n),
       body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
         children: <Widget>[
-          ListTile(
+          Padding(padding: const EdgeInsets.only(left: 8, bottom: 18), child: Text('ReFreezer HiFi', style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800))),
+          Card(margin: const EdgeInsets.only(bottom: 8), child: ListTile(
+            trailing: const Icon(Icons.chevron_right_rounded, size: 20),
             title: Text('General'.i18n),
             leading:
                 const LeadingIcon(Icons.settings, color: Color(0xffeca704)),
             onTap: () => Navigator.of(context).push(MaterialPageRoute(
                 builder: (context) => const GeneralSettings())),
-          ),
-          ListTile(
+          )),
+          Card(margin: const EdgeInsets.only(bottom: 8), child: ListTile(
+            trailing: const Icon(Icons.chevron_right_rounded, size: 20),
             title: Text('Download Settings'.i18n),
             leading: const LeadingIcon(Icons.cloud_download,
                 color: Color(0xffbe3266)),
             onTap: () => Navigator.of(context).push(MaterialPageRoute(
                 builder: (context) => const DownloadsSettings())),
-          ),
-          ListTile(
+          )),
+          Card(margin: const EdgeInsets.only(bottom: 8), child: ListTile(
+            trailing: const Icon(Icons.chevron_right_rounded, size: 20),
             title: Text('Appearance'.i18n),
             leading:
                 const LeadingIcon(Icons.color_lens, color: Color(0xff4b2e7e)),
@@ -76,8 +81,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 context,
                 MaterialPageRoute(
                     builder: (context) => const AppearanceSettings())),
-          ),
-          ListTile(
+          )),
+          Card(margin: const EdgeInsets.only(bottom: 8), child: ListTile(
+            trailing: const Icon(Icons.chevron_right_rounded, size: 20),
             title: Text('Quality'.i18n),
             leading:
                 const LeadingIcon(Icons.high_quality, color: Color(0xff384697)),
@@ -85,8 +91,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 context,
                 MaterialPageRoute(
                     builder: (context) => const QualitySettings())),
-          ),
-          ListTile(
+          )),
+          Card(margin: const EdgeInsets.only(bottom: 8), child: ListTile(
+            trailing: const Icon(Icons.chevron_right_rounded, size: 20),
             title: Text('Deezer'.i18n),
             leading:
                 const LeadingIcon(Icons.equalizer, color: Color(0xff0880b5)),
@@ -94,9 +101,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 context,
                 MaterialPageRoute(
                     builder: (context) => const DeezerSettings())),
-          ),
+          )),
           //Language select
-          ListTile(
+          Card(margin: const EdgeInsets.only(bottom: 8), child: ListTile(
+            trailing: const Icon(Icons.chevron_right_rounded, size: 20),
             title: Text('Language'.i18n),
             leading:
                 const LeadingIcon(Icons.language, color: Color(0xff009a85)),
@@ -122,19 +130,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         );
                       })));
             },
-          ),
-          ListTile(
+          )),
+          Card(margin: const EdgeInsets.only(bottom: 8), child: ListTile(
+            trailing: const Icon(Icons.chevron_right_rounded, size: 20),
             title: Text('Updates'.i18n),
             leading: const LeadingIcon(Icons.update, color: Color(0xff2ba766)),
             onTap: () => Navigator.push(context,
                 MaterialPageRoute(builder: (context) => const UpdaterScreen())),
-          ),
-          ListTile(
+          )),
+          Card(margin: const EdgeInsets.only(bottom: 8), child: ListTile(
+            trailing: const Icon(Icons.chevron_right_rounded, size: 20),
             title: Text('About'.i18n),
             leading: const LeadingIcon(Icons.info, color: Colors.grey),
             onTap: () => Navigator.push(context,
                 MaterialPageRoute(builder: (context) => const CreditsScreen())),
-          ),
+          )),
         ],
       ),
     );
