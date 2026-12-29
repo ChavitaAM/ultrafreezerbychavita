@@ -14,10 +14,11 @@ class LeadingIcon extends StatelessWidget {
       width: 42.0,
       height: 42.0,
       decoration:
-          BoxDecoration(color: (color ?? Theme.of(context).primaryColor).withOpacity(1.0), shape: BoxShape.circle),
+          BoxDecoration(color: Theme.of(context).primaryColor.withOpacity(.12), borderRadius: BorderRadius.circular(14)),
       child: Icon(
         icon,
-        color: Colors.white,
+        color: Theme.of(context).primaryColor,
+        size: 22,
       ),
     );
   }
@@ -48,7 +49,7 @@ class FreezerAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     return Theme(
-      data: ThemeData(primaryColor: (Theme.of(context).brightness == Brightness.light) ? Colors.white : Colors.black),
+      data: Theme.of(context),
       child: AppBar(
         systemOverlayStyle: SystemUiOverlayStyle(statusBarBrightness: Theme.of(context).brightness),
         elevation: 0.0,
@@ -57,9 +58,10 @@ class FreezerAppBar extends StatelessWidget implements PreferredSizeWidget {
         title: Text(
           title,
           style: const TextStyle(
-            fontWeight: FontWeight.w900,
+            fontWeight: FontWeight.w700, fontSize: 22, letterSpacing: -.5,
           ),
         ),
+        titleSpacing: 16,
         actions: actions,
         bottom: bottom as PreferredSizeWidget?,
       ),
