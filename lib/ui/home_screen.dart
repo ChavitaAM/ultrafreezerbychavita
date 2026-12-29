@@ -26,19 +26,21 @@ class HomeScreen extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              SafeArea(child: Container()),
+              const SizedBox(height: 8),
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
-                child: Align(
-                  alignment: Alignment.centerLeft,
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(24),
+                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(28), gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Theme.of(context).primaryColor.withOpacity(.26), Theme.of(context).colorScheme.surface])),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('YOUR MUSIC', style: TextStyle(
+                      Text('ReFreezer HiFi', style: TextStyle(
                         color: Theme.of(context).primaryColor,
                         fontSize: 12, letterSpacing: 3, fontWeight: FontWeight.w700)),
                       const SizedBox(height: 6),
-                      Text('Discover', style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                      Text('Home'.i18n, style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                         fontWeight: FontWeight.w800)),
                     ],
                   ),
@@ -238,7 +240,7 @@ class HomepageRowSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListTile(
         contentPadding:
-            const EdgeInsets.symmetric(horizontal: 4.0, vertical: 2.0),
+            const EdgeInsets.symmetric(horizontal: 16.0, vertical: 10.0),
         title: Padding(
           padding: const EdgeInsets.symmetric(vertical: 4.0, horizontal: 6.0),
           child: Text(
@@ -246,7 +248,7 @@ class HomepageRowSection extends StatelessWidget {
             textAlign: TextAlign.left,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 20.0, fontWeight: FontWeight.w900),
+            style: const TextStyle(fontSize: 22.0, fontWeight: FontWeight.w700, letterSpacing: -.5),
           ),
         ),
         subtitle: SingleChildScrollView(
@@ -294,7 +296,7 @@ class HomePageGridSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListTile(
       contentPadding:
-          const EdgeInsets.symmetric(horizontal: 4.0, vertical: 2.0),
+          const EdgeInsets.symmetric(horizontal: 16.0, vertical: 10.0),
       title: Padding(
         padding: const EdgeInsets.symmetric(vertical: 4.0, horizontal: 6.0),
         child: Text(
@@ -302,7 +304,7 @@ class HomePageGridSection extends StatelessWidget {
           textAlign: TextAlign.left,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontSize: 20.0, fontWeight: FontWeight.w900),
+          style: const TextStyle(fontSize: 22.0, fontWeight: FontWeight.w700, letterSpacing: -.5),
         ),
       ),
       subtitle: Wrap(
