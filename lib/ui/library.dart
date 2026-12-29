@@ -69,9 +69,10 @@ class LibraryScreen extends StatelessWidget {
       appBar: const LibraryAppBar(),
       body: ListView(
         children: <Widget>[
-          Container(
-            height: 4.0,
-          ),
+          Padding(padding: const EdgeInsets.fromLTRB(20, 16, 20, 20), child: Container(
+            padding: const EdgeInsets.all(22), decoration: BoxDecoration(borderRadius: BorderRadius.circular(24), gradient: LinearGradient(colors: [Theme.of(context).primaryColor.withOpacity(.24), Theme.of(context).colorScheme.surface])),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Icon(Icons.library_music_rounded, color: Theme.of(context).primaryColor, size: 32), const SizedBox(height: 12), Text('Library'.i18n, style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800))]),
+          )),
           if (!downloadManager.running && downloadManager.queueSize > 0)
             ListTile(
               title: Text('Downloads'.i18n),
@@ -91,6 +92,7 @@ class LibraryScreen extends StatelessWidget {
             leading: const LeadingIcon(Icons.shuffle, color: Color(0xffeca704)),
             onTap: () async {
               List<Track> tracks = await deezerAPI.libraryShuffle();
+              if (tracks.isEmpty) return;
               GetIt.I<AudioPlayerHandler>().playFromTrackList(
                   tracks,
                   tracks[0].id!,
