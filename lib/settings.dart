@@ -106,7 +106,7 @@ class Settings {
   late List<String> tags;
 
   //Appearance
-  @JsonKey(defaultValue: Themes.Black)
+  @JsonKey(defaultValue: Themes.Fusion)
   late Themes theme;
   @JsonKey(defaultValue: false)
   late bool useSystemTheme;
@@ -165,14 +165,26 @@ class Settings {
 
   ThemeData _fusionTheme(ThemeData base) {
     final dark = base.brightness == Brightness.dark;
-    final surface = dark ? const Color(0xFF14141B) : const Color(0xFFF5F3FA);
+    final palette = <Themes, List<Color>>{
+      Themes.Luxury: [Colors.black, const Color(0xFF191919), const Color(0xFFD4B780)],
+      Themes.Glass: [const Color(0xFF20263D), const Color(0xFF424B68), const Color(0xFFD4DFFF)],
+      Themes.Studio: [const Color(0xFF17191A), const Color(0xFF303638), const Color(0xFF8AD9B5)],
+      Themes.Fusion: [Colors.black, const Color(0xFF292439), const Color(0xFFC7A9E8)],
+    };
+    final colors = dark ? palette[theme] : null;
+    final background = colors?[0] ?? (dark ? Colors.black : Colors.white);
+    final surface = colors?[1] ?? (dark ? const Color(0xFF14141B) : const Color(0xFFF5F3FA));
+    final accent = colors?[2] ?? primaryColor;
     return base.copyWith(
-      scaffoldBackgroundColor: dark ? Colors.black : Colors.white,
-      appBarTheme: base.appBarTheme.copyWith(backgroundColor: dark ? Colors.black : Colors.white, elevation: 0, centerTitle: false, titleTextStyle: TextStyle(color: dark ? Colors.white : Colors.black, fontSize: 23, fontWeight: FontWeight.w700)),
+      scaffoldBackgroundColor: background,
+      primaryColor: accent,
+      colorScheme: base.colorScheme.copyWith(primary: accent, secondary: accent, surface: surface),
+      sliderTheme: base.sliderTheme.copyWith(activeTrackColor: accent, thumbColor: accent),
+      appBarTheme: base.appBarTheme.copyWith(backgroundColor: background, elevation: 0, centerTitle: false, titleTextStyle: TextStyle(color: dark ? Colors.white : Colors.black, fontSize: 23, fontWeight: FontWeight.w700)),
       cardTheme: CardThemeData(color: surface, elevation: 0, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20))),
       inputDecorationTheme: InputDecorationTheme(filled: true, fillColor: surface, border: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide.none)),
       dialogTheme: base.dialogTheme.copyWith(backgroundColor: surface, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24))),
-      navigationBarTheme: NavigationBarThemeData(backgroundColor: surface, indicatorColor: primaryColor.withOpacity(.22), elevation: 0, height: 66),
+      navigationBarTheme: NavigationBarThemeData(backgroundColor: surface, indicatorColor: accent.withOpacity(.22), elevation: 0, height: 66),
     );
   }
 
@@ -183,11 +195,11 @@ class Settings {
         return _themeData[Themes.Light]!;
       } else {
         if (theme == Themes.Light) return _themeData[Themes.Dark]!;
-        return _themeData[theme]!;
+        return _themeData[theme] ?? _themeData[Themes.Black]!;
       }
     }
     //Theme
-    return _themeData[theme] ?? ThemeData();
+    return _themeData[theme] ?? _themeData[Themes.Black]!;
   }
 
   //Get all available fonts
@@ -600,7 +612,7 @@ class Settings {
 
 enum AudioQuality { MP3_128, MP3_320, FLAC, ASK }
 
-enum Themes { Light, Dark, Deezer, Black }
+enum Themes { Light, Dark, Deezer, Black, Luxury, Glass, Studio, Fusion }
 
 @JsonSerializable()
 class SpotifyCredentialsSave {
