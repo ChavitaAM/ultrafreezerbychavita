@@ -2,7 +2,7 @@ name: HiFi Android baseline
 on:
   workflow_dispatch:
   push:
-    branches: [master, hifi-0.2.0]
+    branches: [reborn-0.8.0]
 permissions:
   contents: write
 jobs:
@@ -69,7 +69,7 @@ jobs:
           set -o pipefail
           sed -i 's/minSdk 21/minSdk 24/' android/app/build.gradle
           for attempt in 1 2 3 4; do
-            if flutter build apk --release --build-name=0.7.1 --build-number=21 2>&1 | tee build-attempt.log; then
+            if flutter build apk --release --build-name=0.8.0 --build-number=22 2>&1 | tee build-attempt.log; then
               exit 0
             fi
             if ! grep -Eqi '429|Too Many Requests|503|502|timed out|connection reset' build-attempt.log; then
@@ -98,18 +98,18 @@ jobs:
           sha256sum build/app/outputs/flutter-apk/app-release.apk > build/app/outputs/flutter-apk/app-release.apk.sha256
       - uses: actions/upload-artifact@v4
         with:
-          name: ReFreezer-HiFi-0.7.1-release
+          name: ReFreezer-HiFi-0.8.0-release
           path: |
             build/app/outputs/flutter-apk/app-release.apk
             build/app/outputs/flutter-apk/app-release.apk.sha256
           if-no-files-found: error
 
       - name: Publish direct APK preview
-        if: github.ref == 'refs/heads/hifi-0.2.0'
+        if: github.ref == 'refs/heads/reborn-0.8.0'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp build/app/outputs/flutter-apk/app-release.apk ReFreezer-HiFi-v0.7.1.apk
-          sha256sum ReFreezer-HiFi-v0.7.1.apk > ReFreezer-HiFi-v0.7.1.apk.sha256
-          tag="v0.7.1-preview-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          gh release create "$tag" ReFreezer-HiFi-v0.7.1.apk ReFreezer-HiFi-v0.7.1.apk.sha256 --target "$GITHUB_SHA" --prerelease --title "ReFreezer HiFi 0.7.1 Preview" --notes "Experimental optimized release build. Authentication and playback are not validated. API placeholders are nonfunctional."
+          cp build/app/outputs/flutter-apk/app-release.apk ReFreezer-HiFi-v0.8.0.apk
+          sha256sum ReFreezer-HiFi-v0.8.0.apk > ReFreezer-HiFi-v0.8.0.apk.sha256
+          tag="v0.8.0-preview-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          gh release create "$tag" ReFreezer-HiFi-v0.8.0.apk ReFreezer-HiFi-v0.8.0.apk.sha256 --target "$GITHUB_SHA" --prerelease --title "ReFreezer HiFi 0.8.0 Preview" --notes "Experimental optimized release build. Authentication and playback are not validated. API placeholders are nonfunctional."
