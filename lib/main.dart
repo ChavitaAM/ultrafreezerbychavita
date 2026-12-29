@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'dart:ui' show ImageFilter;
+import 'ui/reborn/dock.dart';
 
 import 'package:app_links/app_links.dart';
 import 'package:custom_navigator/custom_navigator.dart';
@@ -439,42 +439,16 @@ class _MainScreenState extends State<MainScreen>
                       mainAxisSize: MainAxisSize.min,
                       children: <Widget>[
                         const PlayerBar(),
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(28),
-                            child: BackdropFilter(
-                              filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-                              child: DecoratedBox(
-                                decoration: BoxDecoration(border: Border.all(color: Theme.of(context).primaryColor.withOpacity(.22)), borderRadius: BorderRadius.circular(28)),
-                                child: NavigationBar(
-                                  backgroundColor: Theme.of(context).colorScheme.surface.withOpacity(.88),
-                                  labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
-                          selectedIndex: _selected,
-                          onDestinationSelected: (int index) async {
-                            //Pop all routes until home screen
-                            while (customNavigatorKey.currentState!.canPop()) {
-                              await customNavigatorKey.currentState!.maybePop();
-                            }
-
-                            await customNavigatorKey.currentState!.maybePop();
-
-                            setState(() {
-                              _selected = index;
-                            });
-
-                            //Fix statusbar
-                            SystemChrome.setSystemUIOverlayStyle(
-                                const SystemUiOverlayStyle(
-                              statusBarColor: Colors.transparent,
-                            ));
+                        RebornDock(
+                          selected: _selected,
+                          labels: ['Home'.i18n, 'Search'.i18n, 'Library'.i18n],
+                          onSelected: (index) async {
+                            final nav = customNavigatorKey.currentState;
+                            if (nav != null) nav.popUntil((route) => route.isFirst);
+                            if (!mounted) return;
+                            setState(() => _selected = index);
                           },
-                          destinations: [
-                            NavigationDestination(icon: const Icon(Icons.home_outlined), selectedIcon: const Icon(Icons.home_rounded), label: 'Home'.i18n),
-                            NavigationDestination(icon: const Icon(Icons.search_rounded), label: 'Search'.i18n),
-                            NavigationDestination(icon: const Icon(Icons.library_music_outlined), selectedIcon: const Icon(Icons.library_music_rounded), label: 'Library'.i18n),
-                          ],
-                        )))))
+                        ),
                       ],
                     ))),
                 body: CustomNavigator(
