@@ -178,6 +178,12 @@ class Settings {
     return base.copyWith(
       scaffoldBackgroundColor: background,
       primaryColor: accent,
+      pageTransitionsTheme: const PageTransitionsTheme(builders: {TargetPlatform.android: ZoomPageTransitionsBuilder(), TargetPlatform.iOS: CupertinoPageTransitionsBuilder()}),
+      listTileTheme: base.listTileTheme.copyWith(contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 5), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
+      filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(backgroundColor: accent, foregroundColor: ThemeData.estimateBrightnessForColor(accent) == Brightness.dark ? Colors.white : Colors.black, minimumSize: const Size(0, 52), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)))),
+      outlinedButtonTheme: OutlinedButtonThemeData(style: OutlinedButton.styleFrom(foregroundColor: accent, minimumSize: const Size(0, 48), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)))),
+      bottomSheetTheme: base.bottomSheetTheme.copyWith(backgroundColor: surface, shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28)))),
+      dividerTheme: base.dividerTheme.copyWith(color: accent.withOpacity(.12), space: 20),
       colorScheme: base.colorScheme.copyWith(primary: accent, secondary: accent, surface: surface),
       sliderTheme: base.sliderTheme.copyWith(activeTrackColor: accent, thumbColor: accent),
       appBarTheme: base.appBarTheme.copyWith(backgroundColor: background, elevation: 0, centerTitle: false, titleTextStyle: TextStyle(color: dark ? Colors.white : Colors.black, fontSize: 23, fontWeight: FontWeight.w700)),
