@@ -161,7 +161,22 @@ class Settings {
 
   Settings({this.downloadPath, this.arl});
 
-  ThemeData get themeData {
+  ThemeData get themeData => _fusionTheme(_baseThemeData);
+
+  ThemeData _fusionTheme(ThemeData base) {
+    final dark = base.brightness == Brightness.dark;
+    final surface = dark ? const Color(0xFF14141B) : const Color(0xFFF5F3FA);
+    return base.copyWith(
+      scaffoldBackgroundColor: dark ? Colors.black : Colors.white,
+      appBarTheme: base.appBarTheme.copyWith(backgroundColor: dark ? Colors.black : Colors.white, elevation: 0, centerTitle: false, titleTextStyle: TextStyle(color: dark ? Colors.white : Colors.black, fontSize: 23, fontWeight: FontWeight.w700)),
+      cardTheme: CardThemeData(color: surface, elevation: 0, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20))),
+      inputDecorationTheme: InputDecorationTheme(filled: true, fillColor: surface, border: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide.none)),
+      dialogTheme: base.dialogTheme.copyWith(backgroundColor: surface, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24))),
+      navigationBarTheme: NavigationBarThemeData(backgroundColor: surface, indicatorColor: primaryColor.withOpacity(.22), elevation: 0, height: 66),
+    );
+  }
+
+  ThemeData get _baseThemeData {
     //System theme
     if (useSystemTheme) {
       if (PlatformDispatcher.instance.platformBrightness == Brightness.light) {
