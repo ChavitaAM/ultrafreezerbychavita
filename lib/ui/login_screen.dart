@@ -25,6 +25,9 @@ class _LoginWidgetState extends State<LoginWidget> {
   String? _arl;
   String? _error;
   bool _authenticating = false;
+  final _tokenController = TextEditingController();
+  @override
+  void dispose() { _tokenController.dispose(); super.dispose(); }
 
   //Initialize deezer etc
   Future _init() async {
@@ -165,7 +168,7 @@ class _LoginWidgetState extends State<LoginWidget> {
         ),
       );
     }
-    TextEditingController controller = TextEditingController();
+    final controller = _tokenController;
     // For "DPAD center" key handling on remote controls
     FocusNode focusNode = FocusNode(
         skipTraversal: true,
@@ -178,11 +181,23 @@ class _LoginWidgetState extends State<LoginWidget> {
         });
     if (settings.arl == null) {
       return Scaffold(
-        body: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8.0),
+        body: SafeArea(child: Center(child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 480),
           child: ListView(
+            padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
             children: <Widget>[
-              const FreezerTitle(),
+              TweenAnimationBuilder<double>(
+                tween: Tween(begin: 0, end: 1), duration: MediaQuery.of(context).disableAnimations ? Duration.zero : const Duration(milliseconds: 650),
+                curve: Curves.easeOutCubic,
+                builder: (context, value, child) => Opacity(opacity: value, child: Transform.translate(offset: Offset(0, 20 * (1-value)), child: child)),
+                child: Column(children: [
+                  Container(width: 94, height: 94, decoration: BoxDecoration(borderRadius: BorderRadius.circular(30), gradient: LinearGradient(colors: [Theme.of(context).primaryColor.withOpacity(.35), Theme.of(context).colorScheme.surface])), child: Icon(Icons.graphic_eq_rounded, size: 52, color: Theme.of(context).primaryColor)),
+                  const SizedBox(height: 24),
+                  Text('ReFreezer HiFi', style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 8),
+                  Text('YOUR MUSIC. YOUR SPACE.', style: TextStyle(letterSpacing: 2, fontSize: 11, color: Theme.of(context).primaryColor)),
+                ]),
+              ),
               Container(
                 height: 8.0,
               ),
@@ -197,10 +212,9 @@ class _LoginWidgetState extends State<LoginWidget> {
               //Email login dialog
               Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 32.0),
-                  child: OutlinedButton(
-                    child: Text(
-                      'Login using email'.i18n,
-                    ),
+                  child: FilledButton.icon(
+                    icon: const Icon(Icons.mail_outline_rounded),
+                    label: Text('Login using email'.i18n),
                     onPressed: () {
                       showDialog(
                           context: context,
@@ -209,8 +223,9 @@ class _LoginWidgetState extends State<LoginWidget> {
                   )),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 32.0),
-                child: OutlinedButton(
-                  child: Text('Login using browser'.i18n),
+                child: OutlinedButton.icon(
+                  icon: const Icon(Icons.language_rounded),
+                  label: Text('Login using browser'.i18n),
                   onPressed: () {
                     Navigator.of(context).push(MaterialPageRoute(
                         builder: (context) => LoginBrowser(_update)));
@@ -219,8 +234,9 @@ class _LoginWidgetState extends State<LoginWidget> {
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 32.0),
-                child: OutlinedButton(
-                  child: Text('Login using token'.i18n),
+                child: OutlinedButton.icon(
+                  icon: const Icon(Icons.key_rounded),
+                  label: Text('Login using token'.i18n),
                   onPressed: () {
                     showDialog(
                         context: context,
@@ -289,7 +305,7 @@ class _LoginWidgetState extends State<LoginWidget> {
               )
             ],
           ),
-        ),
+        ))),
       );
     }
     return Container();
