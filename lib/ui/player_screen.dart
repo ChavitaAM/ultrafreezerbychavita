@@ -520,8 +520,15 @@ class _QualityInfoWidgetState extends State<QualityInfoWidget> {
 
   @override
   Widget build(BuildContext context) {
-    return TextButton(
-      child: Text(value),
+    final isLossless = actual?.toUpperCase().contains('FLAC') ?? false;
+    final mismatch = requested == 'FLAC' && actual != null && !isLossless;
+    return OutlinedButton.icon(
+      style: OutlinedButton.styleFrom(
+        foregroundColor: mismatch ? Colors.orange : Theme.of(context).primaryColor,
+        shape: const StadiumBorder(),
+      ),
+      icon: Icon(mismatch ? Icons.warning_amber_rounded : Icons.graphic_eq, size: 16),
+      label: Text(mismatch ? 'Not FLAC · $value' : value),
       onPressed: () => showDialog<void>(
         context: context,
         builder: (dialogContext) => AlertDialog(
@@ -706,7 +713,7 @@ class _PlaybackControlsState extends State<PlaybackControls> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8.0),
+      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         mainAxisSize: MainAxisSize.max,
