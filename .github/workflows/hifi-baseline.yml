@@ -58,17 +58,18 @@ jobs:
             echo "::error::Configure HIFI_DEBUG_KEYSTORE_BASE64 before publishing."
             exit 1
           fi
-          mkdir -p "$HOME/.android"
-          printf '%s' "$SIGNING_KEY" | base64 --decode > "$HOME/.android/debug.keystore"
-          chmod 600 "$HOME/.android/debug.keystore"
-          keytool -list -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey > /dev/null
+          printf '%s' "$SIGNING_KEY" | base64 --decode > "$RUNNER_TEMP/hifi.keystore"
+          chmod 600 "$RUNNER_TEMP/hifi.keystore"
+          keytool -list -keystore "$RUNNER_TEMP/hifi.keystore" -storepass android -alias androiddebugkey > /dev/null
+          printf 'storeFile=%s\nstorePassword=android\nkeyPassword=android\nkeyAlias=androiddebugkey\n' "$RUNNER_TEMP/hifi.keystore" > android/key.properties
+          keytool -exportcert -keystore "$RUNNER_TEMP/hifi.keystore" -storepass android -alias androiddebugkey | sha256sum | cut -d' ' -f1 > "$RUNNER_TEMP/expected-cert.sha256"
       - name: Build debug APK
         shell: bash
         run: |
           set -o pipefail
           sed -i 's/minSdk 21/minSdk 24/' android/app/build.gradle
           for attempt in 1 2 3 4; do
-            if flutter build apk --debug --build-name=0.3.4 --build-number=11 2>&1 | tee build-attempt.log; then
+            if flutter build apk --debug --build-name=0.3.5 --build-number=12 2>&1 | tee build-attempt.log; then
               exit 0
             fi
             if ! grep -Eqi '429|Too Many Requests|503|502|timed out|connection reset' build-attempt.log; then
@@ -88,11 +89,15 @@ jobs:
       - name: Verify APK and checksum
         run: |
           test -s build/app/outputs/flutter-apk/app-debug.apk
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs build/app/outputs/flutter-apk/app-debug.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs build/app/outputs/flutter-apk/app-debug.apk > "$RUNNER_TEMP/apk-cert.txt"
+          cat "$RUNNER_TEMP/apk-cert.txt"
+          actual=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' "$RUNNER_TEMP/apk-cert.txt")
+          expected=$(cat "$RUNNER_TEMP/expected-cert.sha256")
+          test -n "$actual" && test "$actual" = "$expected"
           sha256sum build/app/outputs/flutter-apk/app-debug.apk > build/app/outputs/flutter-apk/app-debug.apk.sha256
       - uses: actions/upload-artifact@v4
         with:
-          name: ReFreezer-HiFi-0.3.4-debug
+          name: ReFreezer-HiFi-0.3.5-debug
           path: |
             build/app/outputs/flutter-apk/app-debug.apk
             build/app/outputs/flutter-apk/app-debug.apk.sha256
@@ -103,7 +108,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp build/app/outputs/flutter-apk/app-debug.apk ReFreezer-HiFi-v0.3.4.apk
-          sha256sum ReFreezer-HiFi-v0.3.4.apk > ReFreezer-HiFi-v0.3.4.apk.sha256
-          tag="v0.3.4-preview-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          gh release create "$tag" ReFreezer-HiFi-v0.3.4.apk ReFreezer-HiFi-v0.3.4.apk.sha256 --target "$GITHUB_SHA" --prerelease --title "ReFreezer HiFi 0.3.4 Preview" --notes "Experimental debug build. Authentication and playback are not validated. API placeholders are nonfunctional."
+          cp build/app/outputs/flutter-apk/app-debug.apk ReFreezer-HiFi-v0.3.5.apk
+          sha256sum ReFreezer-HiFi-v0.3.5.apk > ReFreezer-HiFi-v0.3.5.apk.sha256
+          tag="v0.3.5-preview-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          gh release create "$tag" ReFreezer-HiFi-v0.3.5.apk ReFreezer-HiFi-v0.3.5.apk.sha256 --target "$GITHUB_SHA" --prerelease --title "ReFreezer HiFi 0.3.5 Preview" --notes "Experimental debug build. Authentication and playback are not validated. API placeholders are nonfunctional."
