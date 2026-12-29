@@ -640,6 +640,7 @@ public class Deezer {
         int initialQuality;
         DownloadLog logger;
         boolean encrypted;
+        boolean strictQuality = false;
 
         QualityInfo(int quality, String trackId, String trackToken, String md5origin, String mediaVersion, DownloadLog logger) {
             this.quality = quality;
@@ -665,6 +666,8 @@ public class Deezer {
                 logger.warn("Quality fallback failed! ID: " + trackId + " " + e);
                 quality = initialQuality;
             }
+
+            if (strictQuality) return null;
 
             //Track ID Fallback
             JSONObject privateJson = null;
@@ -710,6 +713,10 @@ public class Deezer {
                 urlResponseCode = connection.getResponseCode();
             }
             //Track not available
+            if (strictQuality && (urlResponseCode < 200 || urlResponseCode >= 300 || urlGen.first == null)) {
+                quality = -1;
+                return null;
+            }
             if (urlResponseCode > 400) {
                 logger.warn("Quality fallback, response code: " + urlResponseCode + ", current: " + quality);
                 //-1 if no quality available
