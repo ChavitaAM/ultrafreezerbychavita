@@ -73,6 +73,9 @@ android {
             minifyEnabled false
         }
         debug {
+            if (keystorePropertiesFile.exists()) {
+                signingConfig signingConfigs.release
+            }
             applicationIdSuffix '.debug'
             versionNameSuffix '-debug'
         }
