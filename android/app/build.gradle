@@ -68,6 +68,7 @@ android {
 
     buildTypes {
         release {
+            applicationIdSuffix '.debug' // Preserve installed preview identity
             signingConfig signingConfigs.release
             shrinkResources false
             minifyEnabled false
