@@ -387,7 +387,7 @@ class _PlayerScreenVerticalState extends State<PlayerScreenVertical> {
             ),
             const SizedBox(height: 12),
             Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-              LyricsIconButton(20, afterOnPressed: updateColor),
+              LyricsIconButton(24, afterOnPressed: updateColor),
               IconButton(icon: Icon(Icons.file_download, semanticLabel: 'Download'.i18n),
                 onPressed: () async {
                   final current = GetIt.I<AudioPlayerHandler>().mediaItem.value;
@@ -397,7 +397,7 @@ class _PlayerScreenVerticalState extends State<PlayerScreenVertical> {
                     Fluttertoast.showToast(msg: 'Downloads added!'.i18n);
                   }
                 }),
-              const RepeatButton(22),
+              const RepeatButton(24),
               const PlayerMenuButton(),
             ]),
           ],
@@ -530,7 +530,7 @@ class LyricsIconButton extends StatelessWidget {
         icon: Icon(
           //Icons.lyrics,
           ReFreezerIcons.lyrics_mic,
-          size: ScreenUtil().setWidth(width),
+          size: 24,
           semanticLabel: 'Lyrics'.i18n,
         ),
         onPressed: isEnabled
@@ -561,7 +561,7 @@ class PlayerMenuButton extends StatelessWidget {
       icon: Icon(
         //Icons.more_vert,
         Icons.menu,
-        size: ScreenUtil().setWidth(12),
+        size: 24,
         semanticLabel: 'Options'.i18n,
       ),
       onPressed: () {
