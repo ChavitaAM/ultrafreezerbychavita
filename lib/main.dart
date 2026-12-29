@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show ImageFilter;
 
 import 'package:app_links/app_links.dart';
 import 'package:custom_navigator/custom_navigator.dart';
@@ -210,6 +211,9 @@ class _MainScreenState extends State<MainScreen>
   int _selected = 0;
   StreamSubscription? _urlLinkStream;
   int _keyPressed = 0;
+  final _navFocus = FocusScopeNode();
+  final _screenFocus = FocusNode();
+  final _keyboardFocus = FocusNode();
 
   @override
   void initState() {
@@ -322,6 +326,9 @@ class _MainScreenState extends State<MainScreen>
   void dispose() {
     _urlLinkStream?.cancel();
     _lifeCycleListener.dispose();
+    _navFocus.dispose();
+    _screenFocus.dispose();
+    _keyboardFocus.dispose();
     super.dispose();
   }
 
@@ -412,10 +419,8 @@ class _MainScreenState extends State<MainScreen>
 
   @override
   Widget build(BuildContext context) {
-    FocusScopeNode navigationBarFocusNode =
-        FocusScopeNode(); // for bottom navigation bar
-    FocusNode screenFocusNode = FocusNode(); // for CustomNavigator
-    screenFocusNode.requestFocus();
+    final navigationBarFocusNode = _navFocus;
+    final screenFocusNode = _screenFocus;
 
     return FutureBuilder(
       future: _initialization,
@@ -424,11 +429,11 @@ class _MainScreenState extends State<MainScreen>
         if (snapshot.connectionState == ConnectionState.done) {
           // When _initialization is done, render app
           return KeyboardListener(
-              focusNode: FocusNode(),
+              focusNode: _keyboardFocus,
               onKeyEvent: (event) =>
                   _handleKey(event, navigationBarFocusNode, screenFocusNode),
               child: Scaffold(
-                bottomNavigationBar: FocusScope(
+                bottomNavigationBar: SafeArea(top: false, child: FocusScope(
                     node: navigationBarFocusNode,
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
@@ -437,8 +442,14 @@ class _MainScreenState extends State<MainScreen>
                         Padding(
                           padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
                           child: ClipRRect(
-                            borderRadius: BorderRadius.circular(26),
-                            child: NavigationBar(
+                            borderRadius: BorderRadius.circular(28),
+                            child: BackdropFilter(
+                              filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(border: Border.all(color: Theme.of(context).primaryColor.withOpacity(.22)), borderRadius: BorderRadius.circular(28)),
+                                child: NavigationBar(
+                                  backgroundColor: Theme.of(context).colorScheme.surface.withOpacity(.88),
+                                  labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
                           selectedIndex: _selected,
                           onDestinationSelected: (int index) async {
                             //Pop all routes until home screen
@@ -463,9 +474,9 @@ class _MainScreenState extends State<MainScreen>
                             NavigationDestination(icon: const Icon(Icons.search_rounded), label: 'Search'.i18n),
                             NavigationDestination(icon: const Icon(Icons.library_music_outlined), selectedIcon: const Icon(Icons.library_music_rounded), label: 'Library'.i18n),
                           ],
-                        )))
+                        )))))
                       ],
-                    )),
+                    ))),
                 body: CustomNavigator(
                     navigatorKey: customNavigatorKey,
                     home: Focus(
