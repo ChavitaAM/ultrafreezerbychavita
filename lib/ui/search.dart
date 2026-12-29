@@ -118,7 +118,7 @@ class _SearchScreenState extends State<SearchScreen> {
     await Future.delayed(const Duration(milliseconds: 300));
     if (q != _query) return null;
     //Load
-    late List sugg;
+    List sugg = [];
     try {
       sugg = await deezerAPI.searchSuggestions(_query!);
     } catch (e) {
@@ -127,7 +127,7 @@ class _SearchScreenState extends State<SearchScreen> {
       }
     }
 
-    if (!_cancel) setState(() => _suggestions = sugg);
+    if (mounted && !_cancel && q == _query) setState(() => _suggestions = sugg);
     return sugg;
   }
 
@@ -184,7 +184,7 @@ class _SearchScreenState extends State<SearchScreen> {
       body: FocusScope(
         child: ListView(
           children: <Widget>[
-            Container(height: 4.0),
+            Padding(padding: const EdgeInsets.fromLTRB(20, 18, 20, 14), child: Text('Search'.i18n, style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800))),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16.0),
               child: Row(
