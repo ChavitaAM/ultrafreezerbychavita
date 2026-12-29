@@ -357,75 +357,28 @@ class _ArtistDetailsState extends State<ArtistDetails> {
                 ? const Center(child: CircularProgressIndicator())
                 : ListView(
                     children: <Widget>[
-                      Container(height: 4.0),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: <Widget>[
-                          ZoomableImage(
-                            url: artist.picture?.full ?? '',
-                            width: MediaQuery.of(context).size.width / 2 - 8,
-                            rounded: true,
-                          ),
-                          SizedBox(
-                            width: MediaQuery.of(context).size.width / 2 - 24,
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: <Widget>[
-                                Text(
-                                  artist.name ?? '',
-                                  overflow: TextOverflow.ellipsis,
-                                  maxLines: 4,
-                                  textAlign: TextAlign.center,
-                                  style: const TextStyle(fontSize: 24.0, fontWeight: FontWeight.bold),
-                                ),
-                                Container(
-                                  height: 8.0,
-                                ),
-                                Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: <Widget>[
-                                    Icon(
-                                      Icons.people,
-                                      size: 32.0,
-                                      semanticLabel: 'Fans'.i18n,
-                                    ),
-                                    Container(
-                                      width: 8,
-                                    ),
-                                    Text(
-                                      artist.fansString,
-                                      style: const TextStyle(fontSize: 16),
-                                    ),
-                                  ],
-                                ),
-                                Container(
-                                  height: 4.0,
-                                ),
-                                Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: <Widget>[
-                                    Icon(
-                                      Icons.album,
-                                      size: 32.0,
-                                      semanticLabel: 'Albums'.i18n,
-                                    ),
-                                    Container(
-                                      width: 8.0,
-                                    ),
-                                    Text(
-                                      artist.albumCount.toString(),
-                                      style: const TextStyle(fontSize: 16),
-                                    )
-                                  ],
-                                )
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+                        child: LayoutBuilder(builder: (context, constraints) {
+                          final size = constraints.maxWidth.clamp(0.0, 420.0).toDouble();
+                          return Column(children: [
+                            ClipRRect(borderRadius: BorderRadius.circular(28), child: Stack(
+                              alignment: Alignment.bottomLeft,
+                              children: [
+                                ZoomableImage(url: artist.picture?.full ?? '', width: size, rounded: false),
+                                IgnorePointer(child: Container(width: size, padding: const EdgeInsets.all(22),
+                                  decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.transparent, Colors.black87])),
+                                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                                    Text(artist.name ?? '', maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 32, fontWeight: FontWeight.w800)),
+                                    const SizedBox(height: 8),
+                                    Text('${artist.fansString} ${'Fans'.i18n}  ·  ${artist.albumCount} ${'Albums'.i18n}', style: const TextStyle(color: Colors.white70, fontSize: 13)),
+                                  ]),
+                                )),
                               ],
-                            ),
-                          ),
-                        ],
+                            )),
+                          ]);
+                        }),
                       ),
-                      Container(height: 4.0),
                       const FreezerDivider(),
                       Row(
                         mainAxisSize: MainAxisSize.max,
@@ -434,7 +387,7 @@ class _ArtistDetailsState extends State<ArtistDetails> {
                           TextButton(
                             child: Row(
                               children: <Widget>[
-                                const Icon(Icons.favorite, size: 32),
+                                const Icon(Icons.favorite_border_rounded, size: 24),
                                 Container(
                                   width: 4,
                                 ),
@@ -453,7 +406,7 @@ class _ArtistDetailsState extends State<ArtistDetails> {
                             TextButton(
                               child: Row(
                                 children: <Widget>[
-                                  const Icon(Icons.radio, size: 32),
+                                  const Icon(Icons.radio_rounded, size: 24),
                                   Container(
                                     width: 4,
                                   ),
