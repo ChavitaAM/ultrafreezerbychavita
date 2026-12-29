@@ -359,8 +359,13 @@ class _PlayerScreenVerticalState extends State<PlayerScreenVertical> {
               decoration: BoxDecoration(borderRadius: BorderRadius.circular(26),
                 boxShadow: [BoxShadow(color: theme.primaryColor.withOpacity(.22),
                   blurRadius: 28, offset: const Offset(0, 10))]),
-              child: const ClipRRect(borderRadius: BorderRadius.all(Radius.circular(26)),
-                child: BigAlbumArt()),
+              child: ClipRRect(borderRadius: const BorderRadius.all(Radius.circular(26)),
+                child: AnimatedSwitcher(
+                  duration: MediaQuery.of(context).disableAnimations ? Duration.zero : const Duration(milliseconds: 380),
+                  switchInCurve: Curves.easeOutCubic,
+                  switchOutCurve: Curves.easeInCubic,
+                  child: BigAlbumArt(key: ValueKey(item?.id)),
+                )),
             ),
             const SizedBox(height: 22),
             Text(item?.displayTitle ?? '', maxLines: 2, overflow: TextOverflow.ellipsis,
@@ -679,7 +684,11 @@ class _PlaybackControlsState extends State<PlaybackControls> {
                 }
               }),
           PrevNextButton(widget.iconSize, prev: true),
-          PlayPauseButton(widget.iconSize * 1.25),
+          Material(
+            color: Theme.of(context).primaryColor.withOpacity(.20),
+            shape: const CircleBorder(),
+            child: PlayPauseButton(widget.iconSize * 1.25),
+          ),
           PrevNextButton(widget.iconSize),
           IconButton(
             icon: libraryIcon,
