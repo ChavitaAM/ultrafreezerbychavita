@@ -79,19 +79,23 @@ class SlideTopRightRoute extends PageRouteBuilder {
 class SlideBottomRoute extends PageRouteBuilder {
   final Widget widget;
   SlideBottomRoute({required this.widget})
-      : super(pageBuilder: (BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation) {
-          return widget;
-        }, transitionsBuilder:
-            (BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation, Widget child) {
-          return SlideTransition(
-            position: Tween<Offset>(
-              begin: const Offset(0.0, 1.0),
-              end: Offset.zero,
-            ).animate(animation),
-            child: child,
-          );
-          // transitionDuration:Duration(seconds: 1);
-        });
+      : super(
+          transitionDuration: const Duration(milliseconds: 420),
+          reverseTransitionDuration: const Duration(milliseconds: 300),
+          pageBuilder: (context, animation, secondaryAnimation) => widget,
+          transitionsBuilder: (context, animation, secondaryAnimation, child) {
+            if (MediaQuery.of(context).disableAnimations) return child;
+            final curved = animation.drive(CurveTween(curve: Curves.easeOutCubic));
+            return FadeTransition(
+              opacity: animation.drive(Tween<double>(begin: .65, end: 1)),
+              child: SlideTransition(
+                position: curved.drive(Tween<Offset>(
+                  begin: const Offset(0, .18), end: Offset.zero)),
+                child: child,
+              ),
+            );
+          },
+        );
 }
 
 // Scale in and out animation
