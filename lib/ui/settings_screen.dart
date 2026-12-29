@@ -169,6 +169,24 @@ class _AppearanceSettingsState extends State<AppearanceSettings> {
                     return SimpleDialog(
                       title: Text('Select theme'.i18n),
                       children: <Widget>[
+                        for (final entry in <Themes, String>{
+                          Themes.Fusion: 'HiFi Fusion',
+                          Themes.Luxury: 'AMOLED Luxury',
+                          Themes.Glass: 'Liquid Glass',
+                          Themes.Studio: 'Studio HiFi',
+                        }.entries)
+                          SimpleDialogOption(
+                            child: Text(entry.value),
+                            onPressed: () {
+                              setState(() {
+                                settings.theme = entry.key;
+                                settings.useSystemTheme = false;
+                              });
+                              settings.save();
+                              updateTheme();
+                              Navigator.of(context).pop();
+                            },
+                          ),
                         SimpleDialogOption(
                           child: Text('Light'.i18n),
                           onPressed: () {
